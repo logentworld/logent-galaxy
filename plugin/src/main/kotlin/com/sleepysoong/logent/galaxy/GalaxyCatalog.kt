@@ -191,14 +191,46 @@ object GalaxyCatalog {
 
     val settingSectionKeys: List<String> = settingsSections.map { it.key }
 
-    private val dexSettings: List<GalaxySettingTarget> = listOf(
+    private val settingsFallback: GalaxySettingTarget =
+        GalaxySettingTarget(action = GalaxyIntents.ACTION_SETTINGS)
+
+    private val appsByKey: Map<String, GalaxyApp> = apps.associateBy { it.key }
+
+    private val settingSectionsByKey: Map<String, GalaxySettingSection> =
+        settingsSections.associateBy { it.key }
+
+    private val settingsTargetsByKey: Map<String, List<GalaxySettingTarget>> =
+        settingsSections.associate { it.key to (it.targets + settingsFallback) }
+
+    private val dexSettingsWithFallback: List<GalaxySettingTarget> = listOf(
         component("Settings\$SamsungDexSettingsActivity"),
         component("Settings\$DexSettingsActivity"),
+        settingsFallback,
     )
 
-    fun app(key: String): GalaxyApp? = apps.firstOrNull { it.key == key }
+    /** 중복 패키지를 제거하고 선언 순서를 유지한 앱 패키지 목록이에요. */
+    internal val uniqueAppPackages: List<String> by lazy(LazyThreadSafetyMode.PUBLICATION) {
+        val seen = HashSet<String>(apps.size)
+        buildList(apps.size) {
+            for (app in apps) {
+                for (packageName in app.packages) {
+                    if (seen.add(packageName)) add(packageName)
+                }
+            }
+        }
+    }
 
-    fun settingSection(key: String): GalaxySettingSection? = settingsSections.firstOrNull { it.key == key }
+    internal val appKeysText: String by lazy(LazyThreadSafetyMode.PUBLICATION) {
+        appKeys.joinToString()
+    }
+
+    internal val settingSectionKeysText: String by lazy(LazyThreadSafetyMode.PUBLICATION) {
+        settingSectionKeys.joinToString()
+    }
+
+    fun app(key: String): GalaxyApp? = appsByKey[key]
+
+    fun settingSection(key: String): GalaxySettingSection? = settingSectionsByKey[key]
 
     /** 후보 중 설치된 첫 패키지를 골라요. 설치된 후보가 없으면 null이에요. */
     fun firstInstalled(app: GalaxyApp, isInstalled: (String) -> Boolean): String? =
@@ -206,11 +238,14 @@ object GalaxyCatalog {
 
     /** 섹션 후보 뒤에 표준 설정 폴백을 붙여요. 폴백은 항상 마지막이에요. */
     fun settingsTargets(section: GalaxySettingSection): List<GalaxySettingTarget> =
-        section.targets + GalaxySettingTarget(action = GalaxyIntents.ACTION_SETTINGS)
+        if (settingSectionsByKey[section.key] === section) {
+            settingsTargetsByKey.getValue(section.key)
+        } else {
+            section.targets + settingsFallback
+        }
 
     /** DeX 설정 후보와 표준 설정 폴백이에요. */
-    fun dexTargets(): List<GalaxySettingTarget> =
-        dexSettings + GalaxySettingTarget(action = GalaxyIntents.ACTION_SETTINGS)
+    fun dexTargets(): List<GalaxySettingTarget> = dexSettingsWithFallback
 
     /**
      * `Build.VERSION.SEM_PLATFORM_INT` 값을 One UI 버전 문자열로 바꿔요.

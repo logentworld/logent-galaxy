@@ -98,9 +98,16 @@ object GalaxyIntents {
         body: String?,
         packageName: String?,
     ): IntentSpec {
-        val extras = buildMap {
-            title?.takeIf { it.isNotBlank() }?.let { put(EXTRA_SUBJECT, it) }
-            body?.takeIf { it.isNotBlank() }?.let { put(EXTRA_TEXT, it) }
+        val validTitle = title?.takeIf { it.isNotBlank() }
+        val validBody = body?.takeIf { it.isNotBlank() }
+        val extras = when {
+            validTitle != null && validBody != null -> mapOf(
+                EXTRA_SUBJECT to validTitle,
+                EXTRA_TEXT to validBody,
+            )
+            validTitle != null -> mapOf(EXTRA_SUBJECT to validTitle)
+            validBody != null -> mapOf(EXTRA_TEXT to validBody)
+            else -> emptyMap()
         }
         return IntentSpec(
             action = ACTION_INSERT,
