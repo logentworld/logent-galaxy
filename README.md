@@ -23,7 +23,7 @@ Logent에서 삼성 갤럭시 앱과 One UI 설정 화면을 여는 독립 `.lpg
 | action | 필드 | 설명 |
 |---|---|---|
 | `open` | `app` | 설치된 후보 패키지의 launcher intent로 앱을 열어요. launcher activity가 없으면 삼성 스토어 → Play 스토어 상세 화면을 열어요. |
-| `list` | - | 매니페스트에 선언한 삼성 패키지 중 설치된 앱의 라벨·패키지·버전을 보여 줘요. |
+| `list` | - | 카탈로그의 삼성 패키지 중 호스트 앱의 패키지 공개 범위에서 확인되는 설치된 앱의 라벨·패키지·버전을 보여 줘요. |
 | `status` | - | 제조사·브랜드·모델·Android·보안 패치·One UI 추정 버전·보안 폴더·Knox 구성 요소 설치 여부를 보여 줘요. |
 
 `app` 값은 `notes`, `reminder`, `messages`, `phone`, `contacts`, `calendar`, `gallery`,
@@ -100,8 +100,9 @@ Logent에서 삼성 갤럭시 앱과 One UI 설정 화면을 여는 독립 `.lpg
 - 삼성 앱 버전과 One UI 버전에 따라 설정 컴포넌트 이름과 딥링크가 달라질 수 있어요.
   후보를 순서대로 시도하고 마지막에는 표준 설정 화면으로 폴백하지만, 기기에 따라
   원하는 하위 화면 대신 설정 첫 화면이 열릴 수 있어요.
-- Android 11 이상의 패키지 공개 범위 때문에 `galaxy_apps list`는 매니페스트의
-  `<queries>`에 선언한 삼성 패키지만 확인해요. `QUERY_ALL_PACKAGES` 권한은 쓰지 않아요.
+- Android 11 이상의 패키지 공개 범위는 실행 중인 Logent 호스트 앱의 매니페스트에 따르며,
+  `.lpg` 플러그인의 `<queries>`는 호스트 APK에 병합되지 않아요. `galaxy_apps list`는
+  카탈로그에 등록된 삼성 패키지 중 호스트 앱에서 조회 가능한 앱만 확인해요.
 - One UI 버전은 `Build.VERSION.SEM_PLATFORM_INT`가 있을 때만 추정해요. 제조사 확장
   필드라 없는 기기에서는 "확인하지 못했어요"로 표시해요.
 - 보안 폴더·Knox는 설치 여부만 확인해요. 보안 폴더 내부 데이터나 Knox SDK 기능은
@@ -111,9 +112,11 @@ Logent에서 삼성 갤럭시 앱과 One UI 설정 화면을 여는 독립 `.lpg
 
 ## 매니페스트
 
-런타임 권한을 요청하지 않아요. 설치 여부·실행 activity 확인을 위해 `<queries>`에 삼성
-앱 패키지와 `INSERT`, `SENDTO sms:`, `VIEW samsungapps:`, `VIEW market:`,
-`android.settings.SETTINGS` Intent를 선언해요.
+런타임 권한을 요청하지 않아요. `.lpg` 플러그인은 런타임에 호스트 APK 매니페스트와
+병합되지 않으므로 실제 패키지 가시성은 Logent 호스트 앱에 의존해요. 플러그인 모듈
+`AndroidManifest.xml`의 `<queries>`는 개발·lint 검사 시 삼성 앱 패키지와
+`INSERT`, `SENDTO sms:`, `VIEW samsungapps:`, `VIEW market:`,
+`android.settings.SETTINGS` Intent 계약을 함께 적어 두는 용도예요.
 
 ## 설치
 

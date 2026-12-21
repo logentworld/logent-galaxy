@@ -9,6 +9,7 @@ import android.content.pm.PackageManager
 import android.net.Uri
 import android.os.Build
 import com.sleepysoong.logent.plugin.LogentPlugin
+import com.sleepysoong.logent.plugin.PLUGIN_API_VERSION
 import com.sleepysoong.logent.plugin.PluginHost
 import com.sleepysoong.logent.plugin.PluginTool
 import com.sleepysoong.logent.plugin.ToolAccess
@@ -31,7 +32,7 @@ class GalaxyPlugin : LogentPlugin {
     override val id: String = "com.sleepysoong.logent.galaxy"
     override val name: String = "Galaxy"
     override val version: String = BuildConfig.PLUGIN_VERSION
-    override val apiVersion: Int = 4
+    override val apiVersion: Int = PLUGIN_API_VERSION
 
     @Volatile
     private var host: PluginHost? = null
@@ -287,7 +288,7 @@ class GalaxyPlugin : LogentPlugin {
             ?: return ToolResult("compose에는 to(받는 번호)가 필요해요.", isError = true)
         if (!PHONE_PATTERN.matches(to)) {
             return ToolResult(
-                "받는 번호 형식이 올바르지 않아요: $to. 숫자와 +, -, 괄호, 쉼표만 쓸 수 있어요.",
+                "받는 번호 형식이 올바르지 않아요: $to. 숫자를 하나 이상 포함해야 하며 +, -, 괄호, 쉼표만 쓸 수 있어요.",
                 isError = true,
             )
         }
@@ -364,15 +365,16 @@ class GalaxyPlugin : LogentPlugin {
         }
         if (count == 0) {
             return ToolResult(
-                "매니페스트에 선언한 삼성 패키지 중 설치된 앱을 찾지 못했어요. " +
-                    "삼성 기기가 아니거나 삼성 앱이 설치되어 있지 않을 수 있어요.",
+                "카탈로그의 삼성 패키지 중 설치된 앱을 찾지 못했어요. " +
+                    "삼성 기기가 아니거나, 삼성 앱이 설치되어 있지 않거나, " +
+                    "호스트 앱의 패키지 공개 범위에서 보이지 않을 수 있어요.",
             )
         }
         return ToolResult(
-            buildString(lines.length + 96) {
+            buildString(lines.length + 112) {
                 append("설치된 삼성 앱 ")
                 append(count)
-                append("개를 찾았어요. Android 11 이상의 패키지 공개 범위 때문에 매니페스트에 선언한 패키지만 확인해요.\n")
+                append("개를 찾았어요. 카탈로그의 삼성 패키지 중 호스트 앱의 패키지 공개 범위에서 확인되는 앱만 보여 줘요.\n")
                 append(lines)
             },
         )
@@ -447,7 +449,6 @@ class GalaxyPlugin : LogentPlugin {
             ?: "알 수 없는 오류"
 
     private companion object {
-        val PHONE_PATTERN = Regex("^[+0-9()\\-,\\s]+$")
         val WRITE_ACCESS = setOf(ToolAccess.WRITE)
 
         val CACHED_SEM_PLATFORM_INT: Int? by lazy(LazyThreadSafetyMode.PUBLICATION) {
@@ -555,3 +556,5 @@ private fun IntentSpec.toIntent(): Intent? {
     }
     return intent
 }
+
+internal val PHONE_PATTERN = Regex("^(?=.*\\d)[+0-9()\\-,\\s]+$")

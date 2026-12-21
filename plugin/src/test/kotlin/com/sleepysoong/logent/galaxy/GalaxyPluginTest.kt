@@ -1,5 +1,6 @@
 package com.sleepysoong.logent.galaxy
 
+import com.sleepysoong.logent.plugin.PLUGIN_API_VERSION
 import com.sleepysoong.logent.plugin.ToolAccess
 import kotlinx.serialization.json.jsonArray
 import kotlinx.serialization.json.jsonObject
@@ -17,7 +18,19 @@ class GalaxyPluginTest {
         assertEquals("com.sleepysoong.logent.galaxy", plugin.id)
         assertEquals("Galaxy", plugin.name)
         assertEquals(BuildConfig.PLUGIN_VERSION, plugin.version)
-        assertEquals(4, plugin.apiVersion)
+        assertEquals(PLUGIN_API_VERSION, plugin.apiVersion)
+    }
+
+    @Test
+    fun `전화번호 패턴은 숫자가 없는 기호만 입력을 거부해요`() {
+        assertFalse(PHONE_PATTERN.matches("---"))
+        assertFalse(PHONE_PATTERN.matches("+"))
+        assertFalse(PHONE_PATTERN.matches("()"))
+        assertFalse(PHONE_PATTERN.matches("   "))
+        assertFalse(PHONE_PATTERN.matches("+()-, "))
+        assertTrue(PHONE_PATTERN.matches("010-1234-5678"))
+        assertTrue(PHONE_PATTERN.matches("+82 (10) 1234-5678"))
+        assertTrue(PHONE_PATTERN.matches("114"))
     }
 
     @Test

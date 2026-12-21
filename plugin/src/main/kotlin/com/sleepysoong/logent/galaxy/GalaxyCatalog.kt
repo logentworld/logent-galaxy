@@ -152,7 +152,7 @@ object GalaxyCatalog {
             label = "알림",
             targets = listOf(
                 component("Settings\$NotificationSettingsActivity"),
-                action("android.settings.NOTIFICATION_SETTINGS"),
+                action("android.settings.ALL_APPS_NOTIFICATION_SETTINGS"),
             ),
         ),
         GalaxySettingSection(

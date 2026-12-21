@@ -128,6 +128,19 @@ class GalaxyCatalogTest {
     }
 
     @Test
+    fun `알림 설정 섹션은 표준 ALL_APPS_NOTIFICATION_SETTINGS와 전체 설정 폴백을 써요`() {
+        val section = GalaxyCatalog.settingSection("notifications")
+        assertNotNull(section)
+        val targets = GalaxyCatalog.settingsTargets(section!!)
+        val actions = targets.mapNotNull { it.action }
+
+        assertEquals(
+            listOf("android.settings.ALL_APPS_NOTIFICATION_SETTINGS", GalaxyIntents.ACTION_SETTINGS),
+            actions,
+        )
+    }
+
+    @Test
     fun `SEM_PLATFORM_INT는 One UI 버전 문자열로 바뀌어요`() {
         assertEquals("1.0", GalaxyCatalog.oneUiVersion(100_000))
         assertEquals("3.1", GalaxyCatalog.oneUiVersion(120_100))
